@@ -11,6 +11,12 @@ app.use(express.json());
 app.use(cookieParser());
 const authRouter = require('./routes/auth.routes');
 const interviewRouter = require('./routes/interview.routes');
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "PrepAI Backend is running"
+    });
+});
 app.use('/api/interview', interviewRouter);
 app.use('/api/auth', authRouter);
 
