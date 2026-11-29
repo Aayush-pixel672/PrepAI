@@ -10,7 +10,7 @@ import {
 } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import "./Scrollreveal.css";
+import "./ScrollReveal.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
