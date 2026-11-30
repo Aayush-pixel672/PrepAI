@@ -1,13 +1,13 @@
-import axios from "axios"
 
+import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+    baseURL: "",
     withCredentials: true
 });
 
 export async function register({ username, email, password }) {
-    const response = await api.post('/api/auth/register', {
+    const response = await api.post("/api/auth/register", {
         username,
         email,
         password
