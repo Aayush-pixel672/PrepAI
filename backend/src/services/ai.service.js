@@ -768,6 +768,14 @@ ${JSON.stringify(requirements, null, 2)}
 
   try {
     parsedResponse = JSON.parse(response.text);
+    if (Array.isArray(parsedResponse)) {
+      parsedResponse = parsedResponse.map(
+        ({ verificationStatus, ...item }) => ({
+          ...item,
+          status: item.status ?? verificationStatus,
+        }),
+      );
+    }
   } catch (error) {
     throw new Error("Gemini returned invalid evidence verification JSON.");
   }
