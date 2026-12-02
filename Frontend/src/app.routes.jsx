@@ -1,3 +1,4 @@
+
 import { createBrowserRouter } from "react-router-dom";
 
 import Login from "./features/auth/pages/Login";
@@ -8,7 +9,6 @@ import Home from "./features/interview/pages/Home";
 import Interview from "./features/interview/pages/Interview";
 
 import Landing from "./features/landing/pages/Landing";
-import VerifyOtp from "./features/auth/pages/VerifyOtp";
 
 export const router = createBrowserRouter([
   {
@@ -22,10 +22,6 @@ export const router = createBrowserRouter([
   {
     path: "/register",
     element: <Register />,
-  },
-  {
-    path: "/verify-otp",
-    element: <VerifyOtp />,
   },
   {
     path: "/home",

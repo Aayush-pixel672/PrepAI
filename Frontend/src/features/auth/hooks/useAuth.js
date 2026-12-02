@@ -1,3 +1,4 @@
+
 import { useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
 import {
@@ -5,10 +6,9 @@ import {
   register,
   logout,
   getMe,
-  verifyOtp,
-  resendOtp,
 } from "../services/auth.api";
 import { toast } from "react-toastify";
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   const { user, setUser, loading, setLoading } = context;
@@ -22,11 +22,13 @@ export const useAuth = () => {
       return true;
     } catch (err) {
       const message = err.response?.data?.message;
-      if(message=== "Invalid credentials") {
-        toast.error("Password is wrong");
-      }else{
+
+      if (message === "Invalid credentials") {
+        toast.error("Invalid email or password");
+      } else {
         toast.error(message || "Login failed. Please try again.");
       }
+
       return false;
     } finally {
       setLoading(false);
@@ -37,11 +39,17 @@ export const useAuth = () => {
     setLoading(true);
 
     try {
-      await register({ username, email, password });
+      const data = await register({ username, email, password });
+
+      // Update AuthContext after successful registration
+      setUser(data.user);
+
+      toast.success("Account created successfully!");
       return true;
     } catch (err) {
       const message =
-        err.response?.data?.message || "Registration failed. Please try again.";
+        err.response?.data?.message ||
+        "Registration failed. Please try again.";
 
       toast.error(message);
       return false;
@@ -50,37 +58,14 @@ export const useAuth = () => {
     }
   };
 
-  const handleVerifyOtp = async ({ email, otp }) => {
-    setLoading(true);
-    try {
-      const data = await verifyOtp({ email, otp });
-      setUser(data.user);
-      return true;
-    } catch (err) {
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResendOtp = async ({ email }) => {
-    try {
-      const data = await resendOtp({ email });
-      return { success: true, message: data.message };
-    } catch (err) {
-      return {
-        success: false,
-        message: err.response?.data?.message || "Failed to resend OTP",
-      };
-    }
-  };
-
   const handleLogout = async () => {
     setLoading(true);
+
     try {
-      const data = await logout();
+      await logout();
       setUser(null);
     } catch (err) {
+      toast.error("Logout failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -92,6 +77,7 @@ export const useAuth = () => {
         const data = await getMe();
         setUser(data.user);
       } catch (err) {
+        setUser(null);
       } finally {
         setLoading(false);
       }
@@ -106,7 +92,5 @@ export const useAuth = () => {
     handleRegister,
     handleLogin,
     handleLogout,
-    handleVerifyOtp,
-    handleResendOtp,
   };
 };
