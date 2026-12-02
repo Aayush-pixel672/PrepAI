@@ -1,29 +1,13 @@
 
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Verify Gmail SMTP connection when the service loads
-transporter.verify((error, success) => {
-  if (error) {
-    console.error("Email server connection failed:", error);
-  } else {
-    console.log("Email server is ready to send messages");
-  }
-});
-
-// Send OTP email
 const sendOtpEmail = async (email, otp) => {
   try {
-    await transporter.sendMail({
-      from: `"PrepAI" <${process.env.EMAIL_USER}>`,
-      to: email,
+    const { data, error } = await resend.emails.send({
+      from: "PrepAI <onboarding@resend.dev>",
+      to: [email],
       subject: "Verify Your PrepAI Account",
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px;">
@@ -36,11 +20,18 @@ const sendOtpEmail = async (email, otp) => {
       `,
     });
 
-    console.log("OTP email sent successfully");
+    if (error) {
+      console.error("Resend email error:", error);
+      throw new Error(error.message || "Failed to send OTP email");
+    }
+
+    console.log("OTP email sent successfully:", data?.id);
+    return data;
+
   } catch (error) {
     console.error("Failed to send OTP email:", error);
     throw error;
   }
 };
 
-module.exports = { transporter, sendOtpEmail };
+module.exports = { sendOtpEmail };
